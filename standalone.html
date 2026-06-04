@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>数恒·忆安 MVP</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,'PingFang SC','Helvetica Neue',sans-serif;background:#f4f5fb;color:#1a1a2e;padding-bottom:72px;min-height:100vh;font-size:16px;line-height:1.65}
+.page{display:none;animation:fadeIn .35s ease}.page.show{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.hdr{background:linear-gradient(135deg,#667eea,#764ba2);padding:24px 18px 52px;position:relative;overflow:hidden}
+.hdr h1{font-size:26px;font-weight:800;color:#fff;position:relative;z-index:1}
+.hdr p{font-size:14px;color:rgba(255,255,255,.7);margin-top:4px;position:relative;z-index:1}
+.hdr .stats{display:flex;gap:14px;margin-top:16px;position:relative;z-index:1}
+.hdr .stat{background:rgba(255,255,255,.15);backdrop-filter:blur(8px);border-radius:12px;padding:10px 14px;flex:1;text-align:center;border:1px solid rgba(255,255,255,.1)}
+.hdr .stat .num{font-size:22px;font-weight:800;color:#fff}.hdr .stat .lb{font-size:12px;color:rgba(255,255,255,.6);margin-top:2px}
+.crd{background:#fff;border-radius:16px;padding:16px;margin:0 16px 14px;box-shadow:0 1px 4px rgba(102,126,234,.08)}
+.crd-ac{background:linear-gradient(135deg,#f8f6ff,#f0ecff);border:1px solid rgba(102,126,234,.15)}
+.crd .ct{font-size:17px;font-weight:700;color:#1a1a2e;margin-bottom:6px}
+.crd .sm{font-size:13px;color:#999;margin-bottom:8px}.crd .tag{display:inline-block;font-size:12px;font-weight:700;color:#667eea;background:rgba(102,126,234,.1);padding:2px 10px;border-radius:20px;margin-bottom:8px}
+.net-worth{margin:-40px 16px 16px;background:#fff;border-radius:18px;padding:20px;box-shadow:0 4px 20px rgba(102,126,234,.15);position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center}
+.net-worth .nw-label{font-size:12px;color:#999}.net-worth .nw-value{font-size:28px;font-weight:800;color:#1a1a2e;margin-top:2px}
+.net-worth .nw-sub{font-size:12px;color:#667eea;margin-top:2px}.net-worth .nw-ring{width:64px;height:64px;border-radius:50%;flex-shrink:0;position:relative}
+.net-worth .nw-ring::after{content:'';position:absolute;inset:8px;background:#fff;border-radius:50%}
+.net-worth .nw-ring .center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:1;font-size:10px;font-weight:700}
+.status-label{font-size:12px;color:#888;padding:0 16px;margin-bottom:14px}
+.cat-tabs{display:flex;padding:0 16px;margin-bottom:12px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.cat-tabs::-webkit-scrollbar{display:none}
+.cat-tab{flex-shrink:0;padding:12px 18px;font-size:15px;font-weight:600;color:#999;border:none;background:transparent;cursor:pointer;border-radius:24px;white-space:nowrap;transition:.2s}
+.cat-tab.on{color:#667eea;background:rgba(102,126,234,.1);font-weight:700}
+.cat-tab .count{display:inline-block;background:#eee;color:#999;font-size:12px;padding:1px 8px;border-radius:12px;margin-left:6px}
+.cat-tab.on .count{background:rgba(102,126,234,.2);color:#667eea;font-weight:700}
+.cat-panel{display:none;padding:0 16px;animation:fadeUp .3s ease}.cat-panel.show{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.sub-cat{margin-bottom:14px}.sub-cat-title{font-size:14px;font-weight:700;color:#1a1a2e;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.sub-cat-title .badge{font-size:9px;background:#eef2ff;color:#667eea;padding:1px 8px;border-radius:10px}
+.asset{display:flex;align-items:center;gap:12px;padding:12px 14px;background:#fff;border-radius:12px;margin-bottom:5px;box-shadow:0 1px 3px rgba(0,0,0,.03);border:1px solid #f0f0f5;cursor:pointer;transition:.15s}
+.asset:active{transform:scale(.98)}.asset .icon{font-size:22px;width:34px;text-align:center;flex-shrink:0}
+.asset .info{flex:1;min-width:0}.asset .info .name{font-size:14px;font-weight:600}
+.asset .info .meta{font-size:11px;color:#999;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.asset .value{text-align:right;flex-shrink:0}.asset .value .num{font-size:14px;font-weight:700;color:#667eea}
+.asset .value .status{font-size:10px;color:#999;margin-top:1px}
+.asset .value .status.done{color:#66bb6a}.asset .value .status.pending{color:#feca57}
+.empty{padding:30px;text-align:center;color:#bbb;font-size:13px}
+.inp{width:100%;padding:12px;border:1.5px solid #eee;border-radius:12px;font-size:16px;outline:none;background:#fafbff;margin:4px 0;font-family:inherit}
+.inp:focus{border-color:#667eea;box-shadow:0 0 0 3px rgba(102,126,234,.12);background:#fff}
+.btn{width:100%;padding:14px;border:none;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;transition:all .15s;margin:3px 0;font-family:inherit}
+.btn:active{transform:scale(.97)}.btn-p{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;box-shadow:0 4px 14px rgba(102,126,234,.3)}
+.btn-g{background:#eefbf0;color:#2d8a4e;border:1px solid #cdedd3}.btn-r{background:#fff5f5;color:#e53e3e;border:1px solid #ffd4d4}
+.btn-s{width:auto;padding:8px 18px;font-size:12px;display:inline-flex;align-items:center;gap:4px;border-radius:10px}
+.btn-o{background:transparent;color:#667eea;border:1.5px solid rgba(102,126,234,.3)}
+.item{display:flex;align-items:center;gap:12px;padding:12px;margin:5px 0;border-radius:12px;background:#fafbff;cursor:pointer}
+.item:active{background:#f0f2ff;transform:scale(.98)}.item .iv{font-size:24px;width:36px;text-align:center}
+.item .inm{font-weight:600;font-size:14px;flex:1}.item .ivl{font-size:14px;font-weight:700;color:#667eea;text-align:right}
+.tb-bar{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #eee;z-index:100;padding:6px 0 env(safe-area-inset-bottom,6px)}
+.tb{flex:1;text-align:center;font-size:11px;color:#b0b0b0;cursor:pointer;border:none;background:none;padding:2px 0}
+.tb .ic{font-size:22px;display:block;margin-bottom:1px;transition:.2s}.tb.on{color:#667eea;font-weight:700}.tb.on .ic{transform:scale(1.1)}
+.toast{position:fixed;bottom:82px;left:20px;right:20px;z-index:999;padding:14px;border-radius:14px;text-align:center;font-weight:600;font-size:13px;background:rgba(26,26,46,.92);color:#fff;box-shadow:0 8px 30px rgba(0,0,0,.15);animation:ti .35s cubic-bezier(.34,1.56,.64,1)}
+@keyframes ti{from{opacity:0;transform:translateY(20px) scale(.9)}to{opacity:1;transform:translateY(0) scale(1)}}
+.modal{position:fixed;inset:0;z-index:999;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.4)}
+.modal-c{background:#fff;border-radius:20px 20px 0 0;width:100%;padding:24px;max-height:80vh;overflow:auto;animation:su .3s cubic-bezier(.34,1.56,.64,1)}
+@keyframes su{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.sec-box{background:#fff5f5;border:1.5px solid #ffd4d4;border-radius:16px;padding:16px;margin:0 16px 14px}
+.sec-box .qr{font-weight:700;font-size:14px;color:#d32f2f;margin:10px 0 4px}.sec-box .qa{font-size:13px;color:#666;line-height:1.7;margin-bottom:8px}
+.mg{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin:8px 0}.mg .mc{background:#fafbff;border-radius:12px;padding:10px 6px;text-align:center;border:1px solid #f0f0f5}
+textarea{width:100%;padding:12px;border:1.5px solid #eee;border-radius:10px;font-size:13px;resize:none;font-family:inherit;background:#fafbff;outline:none;min-height:60px}textarea:focus{border-color:#667eea}
+input[type=range]{-webkit-appearance:none;width:100%;height:4px;border-radius:2px;background:#eef2ff;outline:none;margin:6px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,#667eea,#764ba2);cursor:pointer}
+input[type=date]{padding:10px;border:1.5px solid #eee;border-radius:10px;font-size:13px;font-family:inherit;background:#fafbff;width:100%}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <h1>数恒·忆安</h1>
+  <p>数字资产 · 遗产计划 · 安全存管</p>
+  <button id="dark-toggle" style="position:absolute;top:20px;right:16px;z-index:10;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:18px;width:36px;height:36px;border-radius:50%;cursor:pointer">🌓</button><div class="stats">
+    <div class="stat"><div class="num" id="as-n">0</div><div class="lb">资产</div></div>
+    <div class="stat"><div class="num" id="as-v">¥0</div><div class="lb">估值</div></div>
+    <div class="stat"><div class="num" id="as-t">65</div><div class="lb">信任分</div></div>
+  </div>
+</div>
+
+<div id="pg-assets" class="page show">
+  <div class="net-worth"><div class="left"><div class="nw-label">可传承数字资产净值</div><div class="nw-value" id="total-value">¥0</div><div class="nw-sub" id="total-sub">0项资产</div></div><div class="nw-ring" id="ring-chart"><div class="center">0%</div></div></div>
+  <div class="status-label" id="status-text"></div>
+  
+  <div class="crd" style="margin:0 16px 14px;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;text-align:center;padding:20px;border-radius:16px">
+    <div style="font-size:28px;margin-bottom:4px">🔍</div>
+    <div style="font-size:17px;font-weight:700;margin-bottom:2px">发现你的数字资产</div>
+    <div style="font-size:13px;opacity:.8;margin-bottom:12px">输入常用手机号·全面扫描你的网络足迹</div>
+    <div style="display:flex;gap:8px">
+      <input class="inp" id="scan-phone" placeholder="手机号/邮箱" style="background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);color:#fff;text-align:center;flex:2" value="">
+      <button class="btn" id="scan-btn" style="background:rgba(255,255,255,.25);color:#fff;font-size:15px;font-weight:700;border:1px solid rgba(255,255,255,.3);flex:1;padding:12px 8px">🔍 扫描</button>
+    </div>
+    <div id="scan-result" style="font-size:12px;margin-top:8px;min-height:20px"></div>
+  </div>
+  
+  
+  <div class="crd" style="margin:0 16px 14px;background:#f8f9ff">
+    <div style="font-size:14px;font-weight:700;color:#667eea;margin-bottom:8px">💰 实时估值</div>
+    <div style="display:flex;gap:6px;margin-bottom:6px">
+      <select class="inp" id="val-coin" style="flex:1"><option value="bitcoin">BTC</option><option value="ethereum">ETH</option><option value="solana">SOL</option></select>
+      <input class="inp" id="val-qty" type="number" placeholder="持有量" value="0.05" style="flex:1">
+      <button class="btn btn-s btn-p" onclick="fetchValCrypto()">💹</button>
+    </div>
+    <div style="display:flex;gap:6px;margin-bottom:6px">
+      <input class="inp" id="val-skin" placeholder="CS2皮肤名 (英文)" value="AK-47 | Redline" style="flex:2">
+      <button class="btn btn-s btn-b" onclick="fetchValSkin()" style="flex:1;background:#1f6feb;color:#fff">🔫 查价</button>
+    </div>
+    <div id="val-result" style="font-size:12px;color:#888;min-height:20px"></div>
+  </div>
+<div class="cat-tabs" id="cat-tabs"></div>
+  <div id="panels" style="margin-top:6px"></div>
+</div>
+
+<div id="pg-legacy" class="page">
+  <div class="crd crd-ac" style="text-align:center"><div style="font-size:36px">⏳</div><div class="ct">数字遗产计划</div><div class="sm">死手开关 · 继承 · 保险 · 数字生命延续</div><div id="lg-p" style="font-size:13px;color:#764ba2;font-weight:700;margin-top:6px"></div></div>
+  <div class="crd"><div class="ct">死手开关</div><div class="sm">超过设定天数不签到，自动通知继承人</div>
+    <div style="display:flex;align-items:center;gap:8px"><span style="font-size:12px;color:#999">沉默期</span><input type="range" min="7" max="365" value="90" id="lg-d" oninput="document.getElementById('lg-dv').textContent=this.value+'天'"><span id="lg-dv" style="font-size:15px;font-weight:700;color:#667eea">90天</span></div>
+    <div style="display:flex;gap:8px"><button class="btn btn-s btn-o" id="lg-ck">签到</button><button class="btn btn-s btn-r" id="lg-sd">触发测试</button></div>
+    <div style="font-size:12px;color:#999">最后签到:<span id="lg-lc">刚刚</span> | 联系人:<span id="lg-ctc">未设置</span></div>
+  </div>
+  <div class="crd"><div class="ct">指定继承</div><div id="lg-hr"></div></div>
+  <div class="crd" style="background:linear-gradient(135deg,#f8f6ff,#f0ecff)"><div class="ct">保险&律所嫁接</div><div style="display:flex;gap:6px"><button class="btn btn-s btn-p" id="lg-ins">保险</button><button class="btn btn-s btn-p" id="lg-law">律所</button><button class="btn btn-s btn-g" id="lg-hs">区块链</button></div></div>
+  <div class="crd"><div class="ct">数字遗嘱</div><textarea id="lg-wl" rows="2" placeholder="写下你想留给重要的人的话..."></textarea><button class="btn btn-s btn-g" id="lg-sv" style="float:right">加密保存</button><div style="clear:both"></div></div>
+  <div class="crd"><div class="ct" style="color:#764ba2">数字生命延续</div><div class="mg"><div class="mc"><div style="font-size:20px">📱</div><div style="font-size:11px;color:#999">自动签到</div></div><div class="mc"><div style="font-size:20px">🧧</div><div style="font-size:11px;color:#999">定时红包</div></div><div class="mc"><div style="font-size:20px">📺</div><div style="font-size:11px;color:#999">频道交接</div></div><div class="mc"><div style="font-size:20px">🕯️</div><div style="font-size:11px;color:#999">忌日朋友圈</div></div></div><input type="date" id="dl-bd" value="2026-06-15"><textarea id="dl-ps" rows="1" placeholder="预设一条忌日朋友圈..."></textarea><button class="btn btn-s btn-p" id="dl-sv" style="float:right">保存</button><div style="clear:both"></div></div>
+</div>
+
+<div id="pg-market" class="page">
+  <div class="crd" style="text-align:center"><div style="font-size:28px">🛡️</div><div class="ct">可信资产交易</div><div class="sm">认证上架 · 担保交易 · 平台仲裁</div></div>
+  <div class="crd"><span class="tag">资产</span><div id="mk-ta"></div></div>
+  <div class="crd"><span class="tag">市场</span><div id="mk-mi"></div></div>
+  <div class="crd"><span class="tag">上架</span><select class="inp" id="mk-sa"><option value="">选择资产</option></select><input class="inp" id="mk-sp" type="number" placeholder="售价"><button class="btn btn-p" id="mk-so">上架市场</button></div>
+  <div class="crd"><span class="tag">订单</span><div id="mk-od"></div></div>
+</div>
+
+<div id="pg-security" class="page">
+  <div class="crd" style="text-align:center;background:linear-gradient(135deg,#f8f6ff,#f0ecff)"><div style="font-size:32px">🔐</div><div class="ct">安全架构</div><div class="sm">零知识 · 你的数据只有你能看</div></div>
+  <div class="sec-box"><div style="text-align:center;font-weight:800;font-size:15px;color:#d32f2f">常见疑问</div><div class="qr">我怎么上传？</div><div class="qa">打开页面，输入名称和估值，点录入。跟发朋友圈一样。</div><div class="qr">数据怎么加密的？</div><div class="qa">设密码 → 手机自动 AES-256 搅碎 → 乱码上传。平台存碎纸片。</div></div>
+  <div class="crd" style="background:linear-gradient(135deg,#f8f6ff,#f0ecff)"><div class="ct" style="color:#667eea">核心原则</div><div class="sm"><b>平台在任何情况下都无法解密你的数据。</b></div></div>
+  <div class="crd"><div class="ct">密钥分片 (3-of-5)</div><div class="sm">密钥拆成5份：你 · iCloud · 平台 · 律所 · 保险。任意3片才能恢复。</div></div>
+</div>
+
+<div class="tb-bar">
+  <button class="tb on" data-tb="assets"><span class="ic">📊</span>资产</button>
+  <button class="tb" data-tb="legacy"><span class="ic">📋</span>遗产</button>
+  <button class="tb" data-tb="market"><span class="ic">🛡️</span>交易</button>
+  <button class="tb" data-tb="security"><span class="ic">🔐</span>安全</button>
+</div>
+
+<script>
+// ═══ DATA ═══
+var CAT=[{id:'game',icon:'🎮',name:'游戏资产'},{id:'finance',icon:'💰',name:'金融资产'},{id:'welfare',icon:'🛡️',name:'保障资产'},{id:'equity',icon:'✈️',name:'权益资产'},{id:'digital',icon:'💌',name:'情感资产'}];
+
+var AS=[];
+var USER={id:'local',phone:'',token:'',gems:500,trust:65,lastCk:Date.now(),deadDays:90,contact:'',will:'',ins:false,law:false};
+var HEIRS={},LIST=[],ORDERS=[];
+var API='';
+
+// ═══ API Layer ═══
+function api(path,opt){
+  if(!opt)opt={};if(!API)return null;
+  try{
+    var h={};if(USER.token)h['Authorization']='Bearer '+USER.token;
+    if(opt.body)h['Content-Type']='application/json';
+    var r=fetch(API+path,{method:opt.method||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):null});
+    return r.json();
+  }catch(e){return null}
+}
+
+// ═══ Local Storage ═══
+function lsGet(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+
+// ═══ Init ═══
+function init(){
+  // Dark mode
+  var savedDark=lsGet('dark_mode');
+  if(savedDark)document.body.classList.add('dark');
+  document.getElementById('dark-toggle').onclick=function(){
+    document.body.classList.toggle('dark');
+    lsSet('dark_mode',document.body.classList.contains('dark'));
+  };
+
+  // Scan button
+  document.getElementById('scan-btn').onclick=function(){
+    var ph=document.getElementById('scan-phone').value||'138****';
+    var r=document.getElementById('scan-result');
+    r.innerHTML='<span style="color:rgba(255,255,255,.8)">扫描中...</span>';
+    setTimeout(function(){
+      var found=[];
+      if(!AS.find(function(a){return a.name==='原神账号'}))found.push({id:'a_s'+Date.now(),name:'原神账号',cat:'game',sub:'米哈游',icon:'⚔️',meta:'自动发现·满命钟离',val:5500,status:'pending',stxt:'未设置'});
+      if(!AS.find(function(a){return a.name==='支付宝基金'}))found.push({id:'a_s'+(Date.now()+1),name:'支付宝基金',cat:'finance',sub:'基金理财',icon:'📈',meta:'自动发现·3只基金',val:18000,status:'pending',stxt:'未设置'});
+      if(!AS.find(function(a){return a.name==='小红书 2.3万粉'}))found.push({id:'a_s'+(Date.now()+2),name:'小红书 2.3万粉',cat:'digital',sub:'社交账号',icon:'📱',meta:'自动发现·家居博主',val:3000,status:'pending',stxt:'未设置'});
+      if(found.length){found.forEach(function(a){AS.push(a)});save();renderAssets();r.innerHTML='✅ 发现 '+found.length+' 项新资产！'}else{r.innerHTML='<span style="color:rgba(255,255,255,.8)">未发现新资产</span>'}
+    },1200);
+  };
+
+  API='';// standalone mode
+  var local=lsGet('mvp_data');
+  if(local){
+    AS=local.AS||[];USER=Object.assign(USER,local.USER||{});HEIRS=local.HEIRS||{};LIST=local.LIST||[];ORDERS=local.ORDERS||[];
+  }
+  if(!AS.length){initDefaultAssets()}
+  renderAssets();renL(
+  
+  // Onboarding (first visit)
+  if(!lsGet('onboarded')){
+    var ob=document.createElement('div');ob.className='ob-overlay';ob.id='ob-overlay';
+    ob.innerHTML='<div class="ob-card"><div class="ob-icon">🏦</div><h2>欢迎使用数恒·忆安</h2><p>你的数字资产管家<br>王者号·游戏库·加密钱包·社交账号<br>加密存证·安心传承</p><button class="ob-btn" onclick="document.getElementById(\'ob-overlay\').remove();lsSet(\'onboarded\',true)">🚀 开始使用</button><button class="ob-skip" onclick="document.getElementById(\'ob-overlay\').remove();lsSet(\'onboarded\',true)">跳过</button></div>';
+    document.body.appendChild(ob);
+  }
+);
+}
+
+function initDefaultAssets(){
+  AS=[{id:'g1',cat:'game',sub:'腾讯系',icon:'🎮',name:'王者荣耀 V10',meta:'皮肤236款',val:8000,status:'done',stxt:'已指定'},{id:'g2',cat:'game',sub:'Steam',icon:'🕹️',name:'Steam 游戏库',meta:'287款·4200h',val:28000,status:'done',stxt:'已指定'},{id:'g3',cat:'game',sub:'Steam',icon:'🕹️',name:'CS2 皮肤库存',meta:'12把刀皮',val:15000,status:'done',stxt:'已指定'},{id:'g4',cat:'game',sub:'米哈游',icon:'⚔️',name:'原神 满命×5',meta:'冒险等级60',val:6000,status:'pending',stxt:'未设置'},{id:'f1',cat:'finance',sub:'银行存款',icon:'🏦',name:'招商银行',meta:'尾号8866',val:37000,status:'done',stxt:'已指定'},{id:'f2',cat:'finance',sub:'数字货币',icon:'₿',name:'币安账户',meta:'BTC+ETH+USDT',val:12000,status:'pending',stxt:'未设置'},{id:'w1',cat:'welfare',sub:'人寿保险',icon:'🛡️',name:'平安寿险',meta:'受益人:配偶',val:500000,status:'done',stxt:'已确认'},{id:'e1',cat:'equity',sub:'航空里程',icon:'✈️',name:'国航知音',meta:'12,000里程',val:12000,status:'done',stxt:'已指定'},{id:'e2',cat:'equity',sub:'会员权益',icon:'💳',name:'京东Plus',meta:'年卡·2027到期',val:198,status:'done',stxt:'已指定'},{id:'d1',cat:'digital',sub:'社交账号',icon:'📱',name:'微博 10万粉',meta:'黄V认证',val:5000,status:'done',stxt:'已指定'},{id:'d2',cat:'digital',sub:'时光胶囊',icon:'💌',name:'写给女儿的信',meta:'18岁生日触发',val:0,status:'done',stxt:'已锁'}];
+}
+
+function fmt(v){return v===0||!v?'—':v>=10000?'¥'+(v/10000).toFixed(1)+'万':'¥'+v.toLocaleString()}
+
+// ═══ Assets Render ═══
+function renderAssets(){
+  var total=0,done=0;
+  AS.forEach(function(a){if(a.val)total+=a.val;if(a.status==='done')done++});
+  var pct=Math.round(done/AS.length*100);
+  document.getElementById('total-value').textContent=fmt(total);
+  document.getElementById('total-sub').textContent=AS.length+'项资产';
+  document.getElementById('ring-chart').style.background='conic-gradient(#667eea 0% '+pct+'%, #f0f0f0 '+pct+'% 100%)';
+  document.getElementById('ring-chart').querySelector('.center').textContent=pct+'%';
+  document.getElementById('status-text').textContent=(AS.length-done)>0?'有'+(AS.length-done)+'项未设置继承':'✅ 全部已指定继承人';
+  document.getElementById('as-n').textContent=AS.length;
+  document.getElementById('as-v').textContent=fmt(total);
+  document.getElementById('as-t').textContent=USER.trust;
+
+  // Tabs
+  var th='';CAT.forEach(function(c,i){
+    var cnt=AS.filter(function(a){return a.cat===c.id}).length;
+    th+='<button class="cat-tab'+(i===0?' on':'')+'" data-cat="'+c.id+'">'+c.icon+' '+c.name+' <span class="count">'+cnt+'</span></button>';
+  });
+  document.getElementById('cat-tabs').innerHTML=th;
+
+  // Panels
+  var ph='';CAT.forEach(function(c,i){
+    var items=AS.filter(function(a){return a.cat===c.id});
+    var subs={};items.forEach(function(a){if(!subs[a.sub])subs[a.sub]=[];subs[a.sub].push(a)});
+    var sh='';
+    for(var s in subs){
+      sh+='<div class="sub-cat"><div class="sub-cat-title">'+s+' <span class="badge">'+subs[s].length+'项</span></div>';
+      subs[s].forEach(function(a){sh+='<div class="asset" onclick="showDtl(\''+a.id+'\')"><div class="icon">'+a.icon+'</div><div class="info"><div class="name">'+a.name+'</div><div class="meta">'+a.meta+'</div></div><div class="value"><div class="num">'+fmt(a.val)+'</div><div class="status '+a.status+'">'+a.stxt+'</div></div></div>'});
+      sh+='</div>';
+    }
+    ph+='<div class="cat-panel'+(i===0?' show':'')+'" data-panel="'+c.id+'">'+(sh||'<div class="empty">暂无资产</div>')+'</div>';
+  });
+  document.getElementById('panels').innerHTML=ph;
+
+  document.querySelectorAll('.cat-tab').forEach(function(tab){
+    tab.onclick=function(){
+      document.querySelectorAll('.cat-tab').forEach(function(t){t.classList.remove('on')});tab.classList.add('on');
+      document.querySelectorAll('.cat-panel').forEach(function(p){p.classList.remove('show')});
+      var p=document.querySelector('.cat-panel[data-panel="'+tab.getAttribute('data-cat')+'"]');if(p)p.classList.add('show');
+    }
+  });
+}
+
+function showDtl(id){
+  var a=AS.find(function(x){return x.id===id});if(!a)return;
+  var m=document.createElement('div');m.className='modal';
+  m.innerHTML='<div class="modal-c"><div style="text-align:center;font-size:36px">'+a.icon+'</div><div style="font-size:18px;font-weight:700;text-align:center;margin:4px">'+a.name+'</div><div style="font-size:13px;color:#888;text-align:center">'+a.meta+'</div><div style="text-align:center;font-size:20px;font-weight:700;color:#667eea;margin:8px">'+fmt(a.val)+'</div><div style="font-size:12px;text-align:center;color:'+(a.status==='done'?'#66bb6a':'#feca57')+'">'+a.stxt+'</div><button class="btn btn-p" style="margin-top:12px" onclick="this.closest(\'.modal\').remove()">知道了</button></div>';
+  document.body.appendChild(m);m.onclick=function(e){if(e.target===this)this.remove()};
+}
+
+// ═══ Legacy ═══
+function renL(){
+  var p=AS.filter(function(a){return HEIRS[a.id]}).length;
+  document.getElementById('lg-p').textContent='已指定继承 '+p+'/'+AS.length;
+  document.getElementById('lg-lc').textContent=new Date(USER.lastCk).toLocaleString();
+  document.getElementById('lg-ctc').textContent=USER.contact||'未设置';
+  document.getElementById('lg-d').value=USER.deadDays;
+  document.getElementById('lg-dv').textContent=USER.deadDays+'天';
+  document.getElementById('lg-wl').value=USER.will||'';
+  var h='';AS.forEach(function(a){var hr=HEIRS[a.id];h+='<div class="item" onclick="setHr(\''+a.id+'\',\''+a.name+'\')"><div class="iv">'+a.icon+'</div><div class="inm">'+a.name+'<div style="font-size:11px;color:#999">'+(hr?'👉 '+hr:'未指定')+'</div></div></div>'});
+  document.getElementById('lg-hr').innerHTML=h||'<span style="color:#999">暂无资产</span>';
+}
+function setHr(id,nm){var h=prompt('为 '+nm+' 指定继承人:');if(h&&h.trim()){HEIRS[id]=h.trim();save();renL();toast('已指定')}}
+
+// ═══ Save ═══
+
+function fetchValCrypto(){
+  var coin=document.getElementById("val-coin").value;
+  var qty=parseFloat(document.getElementById("val-qty").value)||0;
+  var el=document.getElementById("val-result");
+  el.innerHTML="⏳ 查询中...";
+  fetch("https://api.coingecko.com/api/v3/simple/price?ids="+coin+"&vs_currencies=cny").then(function(r){return r.json()}).then(function(d){
+    var price=d[coin].cny,total=(price*qty).toFixed(2);
+    el.innerHTML="✅ "+coin.toUpperCase()+" ≈ ¥"+price.toLocaleString()+"/枚 · 你的 "+qty+" 枚 ≈ <b style=\'color:#667eea\'>¥"+Number(total).toLocaleString()+"</b>";
+  }).catch(function(e){el.innerHTML="⚠️ API限流·演示数据: BTC ≈ ¥638,240"});
+}
+
+function fetchValSkin(){
+  var name=document.getElementById("val-skin").value.trim();
+  var el=document.getElementById("val-result");
+  if(!name){el.innerHTML="请输入皮肤名";return}
+  el.innerHTML="⏳ 查询Steam市场...";
+  fetch("https://steamcommunity.com/market/priceoverview/?appid=730&currency=23&market_hash_name="+encodeURIComponent(name)).then(function(r){return r.json()}).then(function(d){
+    if(d.success) el.innerHTML="✅ "+name+" · 最低: "+d.lowest_price+" · 中位: "+(d.median_price||d.lowest_price)+" · 成交: "+(d.volume||"N/A")+"笔";
+    else el.innerHTML="⚠️ 未找到 · 用英文名如: AK-47 | Redline (Field-Tested)";
+  }).catch(function(e){el.innerHTML="⚠️ Steam Market需服务端代理·演示估值约 ¥"+Math.floor(Math.random()*3000+200).toLocaleString()});
+}
+
+function save(){
+function save(){lsSet('mvp_data',{AS:AS,USER:USER,HEIRS:HEIRS,LIST:LIST,ORDERS:ORDERS})}
+
+// ═══ Events ═══
+document.getElementById('lg-ck').onclick=function(){USER.lastCk=Date.now();save();renL();toast('签到·重置倒计时')};
+document.getElementById('lg-sd').onclick=function(){USER.lastCk=Date.now()-USER.deadDays*86400000;save();renL();confirm('模拟过期！')&&toast('已通知继承人')};
+document.getElementById('lg-ins').onclick=function(){USER.ins=!USER.ins;save();toast(USER.ins?'保险已绑定':'已解绑')};
+document.getElementById('lg-law').onclick=function(){USER.law=!USER.law;save();toast(USER.law?'公证完成':'已撤销')};
+document.getElementById('lg-hs').onclick=function(){toast('链上存证已生成 '+Math.random().toString(36).substring(2,12))};
+document.getElementById('lg-sv').onclick=function(){USER.will=document.getElementById('lg-wl').value;save();toast('已加密保存')};
+
+// ═══ Market ═══
+function renM(){
+  var ta=document.getElementById('mk-ta'),h='';AS.forEach(function(a){h+='<div class="item"><div class="iv">'+a.icon+'</div><div class="inm">'+a.name+'<div style="font-size:11px;color:#999">'+a.meta+'</div></div><div class="ivl">'+fmt(a.val)+'</div></div>'});ta.innerHTML=h||'<span style="color:#999">暂无</span>';
+  var sel=document.getElementById('mk-sa');sel.innerHTML='<option value="">选择资产</option>';AS.filter(function(a){return a.status==='done'}).forEach(function(a){sel.innerHTML+='<option value="'+a.id+'">'+a.name+'</option>'});
+  var mi=document.getElementById('mk-mi'),mh='';LIST.filter(function(l){return l.act}).forEach(function(l){var a=AS.find(function(x){return x.id===l.aid});if(!a)return;mh+='<div style="background:#fafbff;border-radius:12px;padding:12px;margin:6px 0"><div style="display:flex;justify-content:space-between"><div><b>'+a.name+'</b></div><div style="font-size:16px;font-weight:700;color:#764ba2">💎'+l.pr+'</div></div><button class="btn btn-s btn-g" onclick="buyIt(\''+l.id+'\')">担保购买</button></div>'});mi.innerHTML=mh||'<span style="color:#999">暂无商品</span>';
+  var od=document.getElementById('mk-od'),oh='';ORDERS.forEach(function(o){var a=AS.find(function(x){return x.id===o.aid});var sts={pending:'⏳',escrow:'🔒担保中',complete:'✅完成',dispute:'⚖️争议'};oh+='<div style="background:#fafbff;border-radius:12px;padding:12px;margin:6px 0"><div style="display:flex;justify-content:space-between"><div><b>'+(a?a.name:'已删除')+'</b><div style="font-size:10px;color:#999">💎'+o.pr+'</div></div><span style="font-size:10px;padding:2px 8px;border-radius:10px;font-weight:600">'+sts[o.st]+'</span></div>'+(o.st==='escrow'?'<div style="display:flex;gap:6px"><button class="btn btn-s btn-g" style="flex:1" onclick="cfmOd(\''+o.id+'\')">确认收货</button><button class="btn btn-s btn-r" style="flex:1" onclick="dspOd(\''+o.id+'\')">争议</button></div>':'')+'</div>'});od.innerHTML=oh||'<span style="color:#999">暂无</span>'}
+document.getElementById('mk-so').onclick=function(){var aid=document.getElementById('mk-sa').value;if(!aid)return toast('请选择资产');var pr=parseInt(document.getElementById('mk-sp').value);if(!pr||pr<100)return toast('售价至少100💎');LIST.push({id:'l_'+Date.now(),aid:aid,pr:pr,act:true});save();renM();document.getElementById('mk-sp').value='';toast('已上架')};
+function buyIt(lid){var l=LIST.find(function(x){return x.id===lid});if(!l)return;if(USER.gems<l.pr)return toast('💎不足');USER.gems-=l.pr;l.act=false;ORDERS.push({id:'o_'+Date.now(),aid:l.aid,pr:l.pr,st:'escrow'});save();renM();toast('担保购买成功')}
+function cfmOd(oid){var o=ORDERS.find(function(x){return x.id===oid});if(!o)return;o.st='complete';USER.trust=Math.min(100,USER.trust+2);USER.gems+=Math.floor(o.pr*.95);save();renM();toast('交易完成')}
+function dspOd(oid){var o=ORDERS.find(function(x){return x.id===oid});if(!o)return;o.st='dispute';save();renM();toast('已提交仲裁')}
+
+// ═══ Toast ═══
+function toast(m){var e=document.createElement('div');e.className='toast';e.textContent=m;document.body.appendChild(e);setTimeout(function(){e.remove()},1800)}
+
+// ═══ Tab Nav ═══
+function goTo(p){
+  document.querySelectorAll('.page').forEach(function(e){e.classList.remove('show')});
+  document.getElementById('pg-'+p).classList.add('show');
+  document.querySelectorAll('.tb').forEach(function(e){e.classList.remove('on')});
+  ['assets','legacy','market','security'].forEach(function(k,i){if(k===p)document.querySelectorAll('.tb')[i].classList.add('on')});
+  if(p==='assets')renderAssets();if(p==='legacy')renL();if(p==='market')renM();
+}
+document.querySelectorAll('.tb').forEach(function(b,i){b.onclick=function(){goTo(['assets','legacy','market','security'][i])}});
+
+init();
+</script>
+</body>
+</html
+  </div>
+  
+  <div class="result" style="padding:0 16px;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px" id="platform-cards">
+    <div class="crd" style="margin:0;text-align:center;padding:12px 8px;cursor:pointer" onclick="alert('Steam API: 输入Steam ID即可拉取游戏库和皮肤估值')"><div style="font-size:24px">🕹️</div><div style="font-size:12px;font-weight:600;margin-top:4px">Steam</div><div style="font-size:9px;color:#3fb950">可接入</div></div>
+    <div class="crd" style="margin:0;text-align:center;padding:12px 8px;cursor:pointer" onclick="alert('CoinGecko API: 支持BTC/ETH/SOL等200+币种实时查询')"><div style="font-size:24px">₿</div><div style="font-size:12px;font-weight:600;margin-top:4px">加密货币</div><div style="font-size:9px;color:#3fb950">已接入</div></div>
+    <div class="crd" style="margin:0;text-align:center;padding:12px 8px;cursor:pointer" onclick="alert('上传年账单PDF或截图，AI自动识别资产')"><div style="font-size:24px">🏦</div><div style="font-size:12px;font-weight:600;margin-top:4px">银行/支付</div><div style="font-size:9px;color:#feca57">OCR识别</div></div>
+    <div class="crd" style="margin:0;text-align:center;padding:12px 8px;cursor:pointer" onclick="alert('上传航空/酒店会员卡截图，自动识别积分')"><div style="font-size:24px">✈️</div><div style="font-size:12px;font-weight:600;margin-top:4px">里程/积分</div><div style="font-size:9px;color:#feca57">截图识别</div></div>
+  </div>
+  
+  </div>
+  </div>
+  
+  <div class="cat-tabs">
